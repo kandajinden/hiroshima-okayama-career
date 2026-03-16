@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🍑 64タイプ キャラクター一覧カタログ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Zen Maru Gothic',sans-serif; background:#fff8f0; color:#3a3a3a; }
+
+    /* ヘッダー */
+    .page-header {
+      background: linear-gradient(135deg, #ff6b9d 0%, #ff9a56 50%, #ffd700 100%);
+      color: white; text-align: center; padding: 32px 20px;
+    }
+    .page-header h1 { font-size: 24px; font-weight: 900; margin-bottom: 8px; }
+    .page-header p { font-size: 14px; opacity: 0.9; }
+
+    /* タブ */
+    .tabs {
+      display: flex; position: sticky; top: 0; z-index: 100;
+      background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .tab {
+      flex: 1; padding: 14px 8px; text-align: center; font-size: 13px;
+      font-weight: 900; cursor: pointer; border-bottom: 3px solid transparent;
+      transition: all 0.3s;
+    }
+    .tab:hover { background: #fff0f5; }
+    .tab.active { border-bottom-color: #ff6b9d; color: #ff6b9d; }
+
+    /* セクション */
+    .section { display: none; padding: 20px; max-width: 900px; margin: 0 auto; }
+    .section.active { display: block; }
+    .section-title {
+      font-size: 20px; font-weight: 900; text-align: center;
+      margin: 16px 0 24px; padding: 12px; border-radius: 16px; color: white;
+    }
+    .section-title.hm { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+    .section-title.hf { background: linear-gradient(135deg, #f093fb, #f5576c); }
+    .section-title.om { background: linear-gradient(135deg, #4facfe, #43e97b); }
+    .section-title.of { background: linear-gradient(135deg, #f093fb, #ff9a56); }
+
+    /* カード */
+    .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 600px) { .cards { grid-template-columns: 1fr; } }
+
+    .card {
+      background: white; border-radius: 20px; padding: 20px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06); position: relative; overflow: hidden;
+    }
+    .card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    }
+    .card.hiroshima::before { background: linear-gradient(90deg, #ff6b9d, #ff4757); }
+    .card.okayama::before { background: linear-gradient(90deg, #ffb5a7, #ff9a56); }
+
+    .card-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .card-emoji { font-size: 44px; }
+    .card-info { flex: 1; }
+    .card-code { font-size: 11px; color: #aaa; font-weight: 700; }
+    .card-name { font-size: 17px; font-weight: 900; color: #3a3a3a; line-height: 1.3; }
+    .card-catch { font-size: 12px; color: #888; line-height: 1.5; margin-bottom: 10px; }
+
+    .card-salary {
+      background: linear-gradient(135deg, #fff9e6, #fff0f5);
+      border-radius: 10px; padding: 10px; text-align: center; margin-bottom: 10px;
+    }
+    .card-salary-label { font-size: 11px; color: #999; }
+    .card-salary-value { font-size: 20px; font-weight: 900; color: #ff4757; }
+    .card-salary-value span { font-size: 12px; }
+
+    .card-jobs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .card-job {
+      background: #f8f8f8; border-radius: 8px; padding: 8px 6px;
+      text-align: center; font-size: 11px; font-weight: 700;
+    }
+    .card-job-emoji { font-size: 18px; display: block; margin-bottom: 2px; }
+
+    /* 印刷用 */
+    @media print {
+      .tabs { display: none; }
+      .section { display: block !important; page-break-inside: avoid; }
+      .card { page-break-inside: avoid; }
+      body { background: white; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>🍑 64タイプ キャラクター一覧カタログ</h1>
+  <p>広島・岡山 × 男性・女性 全64キャラクター＋向いてる職種</p>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('hm')">👨 広島<br>男性版</div>
+  <div class="tab" onclick="showTab('hf')">👩 広島<br>女性版</div>
+  <div class="tab" onclick="showTab('om')">👨 岡山<br>男性版</div>
+  <div class="tab" onclick="showTab('of')">👩 岡山<br>女性版</div>
+</div>
+
+<div id="hm" class="section active"></div>
+<div id="hf" class="section"></div>
+<div id="om" class="section"></div>
+<div id="of" class="section"></div>
+
+<script>
+const salary = {
+  CITG:{min:80,max:150}, CITR:{min:50,max:100}, CIMG:{min:100,max:180}, CIMR:{min:40,max:90},
+  CATG:{min:80,max:150}, CATR:{min:40,max:90}, CAMG:{min:80,max:160}, CAMR:{min:30,max:80},
+  SITG:{min:50,max:100}, SITR:{min:30,max:70}, SIMG:{min:60,max:120}, SIMR:{min:30,max:60},
+  SATG:{min:60,max:120}, SATR:{min:30,max:70}, SAMG:{min:50,max:110}, SAMR:{min:20,max:60}
+};
+
+const axisLabels = {
+  C:'挑戦', S:'堅実', I:'直感', A:'分析', T:'チーム', M:'マイペース', G:'成長', R:'安定'
+};
+function codeToLabel(c) {
+  return c.split('').map((ch,i) => {
+    const keys = [['C','S'],['I','A'],['T','M'],['G','R']];
+    return axisLabels[ch];
+  }).join('×');
+}
+
+const data = {
+  hm: {
+    title: '👨 広島県版 × 男性（16タイプ）', cls: 'hm', pref: 'hiroshima',
+    types: {
+      CITG:{e:'⚾',n:'カープの4番キャプテン',c:'チームを率いてぶち打つ！\n頼れる大黒柱タイプ',j:[{e:'📊',n:'営業マネージャー'},{e:'🚀',n:'事業開発リーダー'},{e:'🏢',n:'プロジェクトMGR'},{e:'💼',n:'経営企画'}]},
+      CITR:{e:'🍁',n:'宮島の守護者',c:'みんなを守りながら\n揺るがない信頼を築く男',j:[{e:'🤝',n:'人事マネージャー'},{e:'🏫',n:'教育研修リーダー'},{e:'🛡️',n:'カスタマーサクセス'},{e:'👥',n:'チームリーダー'}]},
+      CIMG:{e:'⛩️',n:'厳島の一刀流',c:'自分の腕一本でのし上がる！\n孤高の挑戦者',j:[{e:'💻',n:'フリーランスエンジニア'},{e:'📈',n:'トップ営業'},{e:'🎯',n:'コンサルタント'},{e:'🚀',n:'起業家'}]},
+      CIMR:{e:'🦌',n:'宮島の自由鹿',c:'マイペースが最強。\n自分のルールで生きる男',j:[{e:'🎨',n:'クリエイティブ職'},{e:'💻',n:'リモートエンジニア'},{e:'📸',n:'フリーカメラマン'},{e:'🖊️',n:'Webデザイナー'}]},
+      CATG:{e:'🏯',n:'広島城の軍師',c:'データで攻めてチームで勝つ！\n戦略家タイプ',j:[{e:'📊',n:'マーケティングMGR'},{e:'🏢',n:'プロジェクトMGR'},{e:'💹',n:'経営コンサル'},{e:'📈',n:'データ戦略責任者'}]},
+      CATR:{e:'🍶',n:'西條の醸造マスター',c:'計画的にチームを育て\n着実に成果を出す男',j:[{e:'🏭',n:'生産管理MGR'},{e:'📋',n:'品質管理リーダー'},{e:'🏢',n:'総務マネージャー'},{e:'🔧',n:'システム運用管理'}]},
+      CAMG:{e:'🖌️',n:'熊野筆の匠',c:'自分の技で勝負する\nこだわりのプロフェッショナル',j:[{e:'💻',n:'シニアエンジニア'},{e:'📊',n:'データアナリスト'},{e:'🔬',n:'研究開発職'},{e:'🎯',n:'技術コンサル'}]},
+      CAMR:{e:'🌅',n:'尾道の映画監督',c:'自分のペースで作品を作る\n堅実な実力派',j:[{e:'🎬',n:'映像クリエイター'},{e:'💻',n:'バックエンドエンジニア'},{e:'📝',n:'テクニカルライター'},{e:'🔧',n:'インフラエンジニア'}]},
+      SITG:{e:'🐰',n:'大久野島のガーディアン',c:'みんなを癒しながら\nこっそり成長する守護者',j:[{e:'🤝',n:'カスタマーサポートMGR'},{e:'🏫',n:'研修トレーナー'},{e:'🏥',n:'医療事務リーダー'},{e:'📋',n:'労務管理'}]},
+      SITR:{e:'🌊',n:'瀬戸内の船長',c:'穏やかに、でも確実に\nチームを導く安心感の男',j:[{e:'🚢',n:'物流マネージャー'},{e:'🏢',n:'総務リーダー'},{e:'🛡️',n:'品質保証'},{e:'📋',n:'業務改善担当'}]},
+      SIMG:{e:'🐈',n:'尾道の路地裏マスター',c:'こっそり磨いて\n気づいたら最強になっとる男',j:[{e:'💻',n:'専門エンジニア'},{e:'🔬',n:'研究職'},{e:'📊',n:'データサイエンティスト'},{e:'🎯',n:'スペシャリスト'}]},
+      SIMR:{e:'🍊',n:'因島のはっさく職人',c:'マイペースに自分の味を極める\n職人気質の男',j:[{e:'🔧',n:'技術職・保守'},{e:'💻',n:'社内SE'},{e:'📋',n:'経理・財務'},{e:'🏭',n:'製造管理'}]},
+      SATG:{e:'🏯',n:'広島城の参謀',c:'情報を武器にチームを勝たせる\n頼れる知恵袋',j:[{e:'📊',n:'マーケティング分析'},{e:'💹',n:'財務アナリスト'},{e:'🏢',n:'経営企画'},{e:'📈',n:'BIコンサル'}]},
+      SATR:{e:'🍶',n:'西條の蔵元',c:'信頼と伝統で\n揺るがないキャリアを築く男',j:[{e:'🏢',n:'管理部門MGR'},{e:'📋',n:'人事労務'},{e:'🛡️',n:'コンプライアンス'},{e:'🏭',n:'工場長候補'}]},
+      SAMG:{e:'🌙',n:'鞆の浦の天文学者',c:'静かにデータと向き合う\n知性派キャリアビルダー',j:[{e:'💻',n:'データエンジニア'},{e:'🔬',n:'AI/MLエンジニア'},{e:'📊',n:'リサーチャー'},{e:'🎯',n:'ITコンサル'}]},
+      SAMR:{e:'⚓',n:'呉の造船エンジニア',c:'堅実にでっかいものを\n作り上げる職人',j:[{e:'🔧',n:'インフラエンジニア'},{e:'🏭',n:'設備管理'},{e:'💻',n:'社内システム管理'},{e:'📋',n:'品質管理'}]}
+    }
+  },
+  hf: {
+    title: '👩 広島県版 × 女性（16タイプ）', cls: 'hf', pref: 'hiroshima',
+    types: {
+      CITG:{e:'🍋',n:'しまなみレモンスター',c:'仲間と一緒にぶち輝く！\n太陽みたいなエネルギーの持ち主✨',j:[{e:'💄',n:'PRマーケリーダー'},{e:'🎪',n:'イベントプロデューサー'},{e:'🤝',n:'人材コーディネーター'},{e:'📱',n:'SNSディレクター'}]},
+      CITR:{e:'🍁',n:'もみじ饅頭プリンセス',c:'みんなに愛される癒し系リーダー♪\n信頼貯金がすごい✨',j:[{e:'💐',n:'ウェディングプランナー'},{e:'🤝',n:'カスタマーサクセス'},{e:'🏫',n:'キャリアアドバイザー'},{e:'🏥',n:'医療コーディネーター'}]},
+      CIMG:{e:'⛩️',n:'厳島パワースポットちゃん',c:'自分の力でぶち上がる！\nエネルギー溢れる自由人✨',j:[{e:'💄',n:'フリーランス美容系'},{e:'📱',n:'インフルエンサー'},{e:'🎨',n:'クリエイティブディレクター'},{e:'🚀',n:'スタートアップ起業'}]},
+      CIMR:{e:'🦌',n:'宮島のおしゃれ鹿ちゃん',c:'マイペースが最強♪\n独自のセンスで居場所を作る',j:[{e:'🎨',n:'Webデザイナー'},{e:'📸',n:'フォトグラファー'},{e:'✏️',n:'イラストレーター'},{e:'🌿',n:'インテリアコーディネーター'}]},
+      CATG:{e:'🌸',n:'広島城の姫プロデューサー',c:'データで攻めてチームで勝つ！\n戦略的リーダー✨',j:[{e:'📊',n:'マーケティングMGR'},{e:'🎬',n:'コンテンツディレクター'},{e:'🏢',n:'プロジェクトMGR'},{e:'💼',n:'商品企画リーダー'}]},
+      CATR:{e:'☕',n:'尾道カフェの看板娘',c:'計画通りにみんなを幸せに♪\nあったかい安定感の持ち主',j:[{e:'🏢',n:'事務マネージャー'},{e:'📋',n:'人事・採用担当'},{e:'💊',n:'医療事務リーダー'},{e:'🎓',n:'スクール運営'}]},
+      CAMG:{e:'🖌️',n:'熊野筆アーティスト',c:'自分の腕で勝負♪\nこだわりの実力派プロ✨',j:[{e:'💄',n:'ビューティーアドバイザー'},{e:'💻',n:'UIデザイナー'},{e:'📊',n:'データアナリスト'},{e:'🎯',n:'専門コンサル'}]},
+      CAMR:{e:'🌅',n:'尾道坂道フォトグラファー',c:'好きなことをちゃんと形にする\n堅実おしゃれキャリア✨',j:[{e:'📸',n:'フォトグラファー'},{e:'🎨',n:'グラフィックデザイナー'},{e:'📝',n:'ライター・編集'},{e:'🌿',n:'フラワーコーディネーター'}]},
+      SITG:{e:'🐰',n:'うさぎ島のムードメーカー',c:'みんなを癒しながら\nこっそりレベルアップ中♪',j:[{e:'🏥',n:'看護師・医療系'},{e:'🤝',n:'福祉コーディネーター'},{e:'🏫',n:'保育士・教育系'},{e:'💐',n:'ブライダルスタッフ'}]},
+      SITR:{e:'🌊',n:'瀬戸内のマーメイド',c:'穏やかに、でも確実に♪\n癒し系最強キャリア',j:[{e:'🏥',n:'医療事務'},{e:'📋',n:'一般事務・庶務'},{e:'🤝',n:'受付・コンシェルジュ'},{e:'🛡️',n:'カスタマーサポート'}]},
+      SIMG:{e:'🐈',n:'尾道の路地裏にゃんこ',c:'こっそり磨いて気づいたら\nぶち輝いとった✨ 隠れ実力者',j:[{e:'💻',n:'Webエンジニア'},{e:'🎨',n:'イラストレーター'},{e:'📊',n:'マーケティング分析'},{e:'📝',n:'テクニカルライター'}]},
+      SIMR:{e:'🍊',n:'因島はっさくちゃん',c:'マイペース最強説♪\n自分の時間を大切にする堅実派',j:[{e:'📋',n:'経理・財務'},{e:'💻',n:'データ入力・事務'},{e:'📚',n:'図書館司書'},{e:'🌿',n:'ネイリスト・セラピスト'}]},
+      SATG:{e:'🏯',n:'広島城の知恵袋ちゃん',c:'情報集めてみんなで勝つ！\n頼れる参謀タイプ✨',j:[{e:'📊',n:'マーケプランナー'},{e:'💹',n:'経営企画'},{e:'📋',n:'人事制度設計'},{e:'🎯',n:'コンサルアシスタント'}]},
+      SATR:{e:'🍶',n:'西條の酒蔵っ子',c:'みんなの安心基地♪\n信頼と安定で長く愛される存在',j:[{e:'🏢',n:'総務・労務'},{e:'📋',n:'経理リーダー'},{e:'🏥',n:'クリニック事務長'},{e:'🛡️',n:'コンプライアンス'}]},
+      SAMG:{e:'🌙',n:'鞆の浦の星読みちゃん',c:'静かに確実に上を目指す\n知性派キャリアビルダー✨',j:[{e:'💻',n:'データアナリスト'},{e:'📊',n:'リサーチャー'},{e:'🔬',n:'研究開発アシスタント'},{e:'📝',n:'テクニカルライター'}]},
+      SAMR:{e:'🫖',n:'竹原の抹茶マイスター',c:'ゆっくり丁寧に最高のものを♪\n究極の堅実キャリア',j:[{e:'📋',n:'経理・財務'},{e:'💊',n:'薬剤師助手・調剤'},{e:'📚',n:'事務スペシャリスト'},{e:'🌿',n:'アロマセラピスト'}]}
+    }
+  },
+  om: {
+    title: '👨 岡山県版 × 男性（16タイプ）', cls: 'om', pref: 'okayama',
+    types: {
+      CITG:{e:'🍑',n:'桃太郎キャプテン',c:'仲間を率いて鬼退治！\nチームの大黒柱タイプ',j:[{e:'📊',n:'営業マネージャー'},{e:'🚀',n:'事業開発リーダー'},{e:'🏢',n:'プロジェクトMGR'},{e:'💼',n:'支店長候補'}]},
+      CITR:{e:'🍢',n:'きびだんご大将',c:'みんなに配って信頼を築く！\n安定のリーダー',j:[{e:'🤝',n:'人事マネージャー'},{e:'🏫',n:'教育研修リーダー'},{e:'🛡️',n:'カスタマーサクセス'},{e:'👥',n:'チームリーダー'}]},
+      CIMG:{e:'🗡️',n:'桃太郎ソロ',c:'自分の力で鬼に立ち向かう！\n孤高の挑戦者',j:[{e:'💻',n:'フリーランスエンジニア'},{e:'📈',n:'トップ営業'},{e:'🎯',n:'コンサルタント'},{e:'🚀',n:'起業家'}]},
+      CIMR:{e:'🐕',n:'桃太郎の相棒犬',c:'忠実にマイペース。\n自分の道を行く男',j:[{e:'🎨',n:'クリエイティブ職'},{e:'💻',n:'リモートエンジニア'},{e:'📸',n:'フリーカメラマン'},{e:'🖊️',n:'Webデザイナー'}]},
+      CATG:{e:'🏯',n:'岡山城の軍師',c:'データで攻めてチームで勝つ！\n戦略家タイプ',j:[{e:'📊',n:'マーケティングMGR'},{e:'🏢',n:'プロジェクトMGR'},{e:'💹',n:'経営コンサル'},{e:'📈',n:'データ戦略責任者'}]},
+      CATR:{e:'🌿',n:'後楽園の庭師頭',c:'計画的にチームを育て\n美しい成果を出す男',j:[{e:'🏭',n:'生産管理MGR'},{e:'📋',n:'品質管理リーダー'},{e:'🏢',n:'総務マネージャー'},{e:'🔧',n:'システム運用管理'}]},
+      CAMG:{e:'🏺',n:'備前焼の名匠',c:'自分の腕で勝負する\nこだわりのプロフェッショナル',j:[{e:'💻',n:'シニアエンジニア'},{e:'📊',n:'データアナリスト'},{e:'🔬',n:'研究開発職'},{e:'🎯',n:'技術コンサル'}]},
+      CAMR:{e:'👖',n:'児島デニムの職人',c:'好きなものを堅実に形にする\nこだわりの男',j:[{e:'🎨',n:'プロダクトデザイナー'},{e:'💻',n:'バックエンドエンジニア'},{e:'📝',n:'テクニカルライター'},{e:'🔧',n:'インフラエンジニア'}]},
+      SITG:{e:'🐒',n:'桃太郎の知恵猿',c:'チームのブレーンとして\nこっそり成長する男',j:[{e:'🤝',n:'カスタマーサポートMGR'},{e:'🏫',n:'研修トレーナー'},{e:'🏥',n:'医療事務リーダー'},{e:'📋',n:'労務管理'}]},
+      SITR:{e:'🌊',n:'瀬戸大橋のエンジニア',c:'確実にみんなを繋ぐ\n安定の存在',j:[{e:'🔧',n:'インフラ管理'},{e:'🏢',n:'総務リーダー'},{e:'🛡️',n:'品質保証'},{e:'📋',n:'業務改善担当'}]},
+      SIMG:{e:'🐈',n:'倉敷の路地裏マスター',c:'こっそり磨いて\n気づいたら最強になっとる男',j:[{e:'💻',n:'専門エンジニア'},{e:'🔬',n:'研究職'},{e:'📊',n:'データサイエンティスト'},{e:'🎯',n:'スペシャリスト'}]},
+      SIMR:{e:'🐦',n:'キジの偵察兵',c:'自由にマイペースで\n高い視点から見渡す男',j:[{e:'🔧',n:'技術職・保守'},{e:'💻',n:'社内SE'},{e:'📋',n:'経理・財務'},{e:'🏭',n:'製造管理'}]},
+      SATG:{e:'🍡',n:'きびだんご参謀',c:'情報を武器に\nチームを支える知恵袋',j:[{e:'📊',n:'マーケティング分析'},{e:'💹',n:'財務アナリスト'},{e:'🏢',n:'経営企画'},{e:'📈',n:'BIコンサル'}]},
+      SATR:{e:'🐄',n:'蒜山の牧場主',c:'のんびりだけど\nみんなの支えになる男',j:[{e:'🏢',n:'管理部門MGR'},{e:'📋',n:'人事労務'},{e:'🛡️',n:'コンプライアンス'},{e:'🏭',n:'工場長候補'}]},
+      SAMG:{e:'🌙',n:'鬼ノ城の研究者',c:'静かにデータと向き合う\n知性派キャリアビルダー',j:[{e:'💻',n:'データエンジニア'},{e:'🔬',n:'AI/MLエンジニア'},{e:'📊',n:'リサーチャー'},{e:'🎯',n:'ITコンサル'}]},
+      SAMR:{e:'🍶',n:'勝山の蔵元',c:'伝統と堅実さで\n揺るがないキャリアを築く男',j:[{e:'🔧',n:'インフラエンジニア'},{e:'🏭',n:'設備管理'},{e:'💻',n:'社内システム管理'},{e:'📋',n:'品質管理'}]}
+    }
+  },
+  of: {
+    title: '👩 岡山県版 × 女性（16タイプ）', cls: 'of', pref: 'okayama',
+    types: {
+      CITG:{e:'🍑',n:'白桃クイーン',c:'仲間と一緒にでぇれぇ輝く！\nみんなの太陽みたいな存在✨',j:[{e:'💄',n:'PRマーケリーダー'},{e:'🎪',n:'イベントプロデューサー'},{e:'🤝',n:'人材コーディネーター'},{e:'📱',n:'SNSディレクター'}]},
+      CITR:{e:'🍇',n:'マスカットエンジェル',c:'みんなの癒し、うちにまかせて♪\n甘くて優しい信頼のカタマリ',j:[{e:'💐',n:'ウェディングプランナー'},{e:'🤝',n:'カスタマーサクセス'},{e:'🏫',n:'キャリアアドバイザー'},{e:'🏥',n:'医療コーディネーター'}]},
+      CIMG:{e:'🗡️',n:'桃太郎アドベンチャー',c:'自分の力でぼっけぇ成長じゃ！\n冒険心あふれるチャレンジャー✨',j:[{e:'💄',n:'フリーランス美容系'},{e:'📱',n:'インフルエンサー'},{e:'🎨',n:'クリエイティブディレクター'},{e:'🚀',n:'スタートアップ起業'}]},
+      CIMR:{e:'🐕',n:'桃太郎のわんこ',c:'マイペースに忠実に自分らしく♪\n自由でかわいい実力派',j:[{e:'🎨',n:'Webデザイナー'},{e:'📸',n:'フォトグラファー'},{e:'✏️',n:'イラストレーター'},{e:'🌿',n:'インテリアコーディネーター'}]},
+      CATG:{e:'🏯',n:'岡山城の軍師ちゃん',c:'データで攻めてチームで勝つ！\n頭脳派リーダー✨',j:[{e:'📊',n:'マーケティングMGR'},{e:'🎬',n:'コンテンツディレクター'},{e:'🏢',n:'プロジェクトMGR'},{e:'💼',n:'商品企画リーダー'}]},
+      CATR:{e:'☕',n:'倉敷カフェの店長ちゃん',c:'計画通りにみんなを幸せに♪\n美観地区みたいに美しいキャリア',j:[{e:'🏢',n:'事務マネージャー'},{e:'📋',n:'人事・採用担当'},{e:'💊',n:'医療事務リーダー'},{e:'🎓',n:'スクール運営'}]},
+      CAMG:{e:'🏺',n:'備前焼アーティスト',c:'自分の腕で勝負♪\nこだわりの実力派プロ✨',j:[{e:'💄',n:'ビューティーアドバイザー'},{e:'💻',n:'UIデザイナー'},{e:'📊',n:'データアナリスト'},{e:'🎯',n:'専門コンサル'}]},
+      CAMR:{e:'👖',n:'児島デニムクリエイター',c:'好きなことをちゃんと形にする\nこだわりの堅実キャリア✨',j:[{e:'📸',n:'フォトグラファー'},{e:'🎨',n:'グラフィックデザイナー'},{e:'📝',n:'ライター・編集'},{e:'🌿',n:'フラワーコーディネーター'}]},
+      SITG:{e:'🐒',n:'桃太郎のおさるちゃん',c:'みんなを楽しませながら\nこっそり成長♪ 愛されキャラNo.1',j:[{e:'🏥',n:'看護師・医療系'},{e:'🤝',n:'福祉コーディネーター'},{e:'🏫',n:'保育士・教育系'},{e:'💐',n:'ブライダルスタッフ'}]},
+      SITR:{e:'🌿',n:'後楽園の癒しガーデナー',c:'穏やかに育てたらちゃんと咲く♪\n安定の癒し系',j:[{e:'🏥',n:'医療事務'},{e:'📋',n:'一般事務・庶務'},{e:'🤝',n:'受付・コンシェルジュ'},{e:'🛡️',n:'カスタマーサポート'}]},
+      SIMG:{e:'🐈',n:'倉敷美観地区のにゃんこ',c:'こっそり磨いて気づいたら\nぼっけぇ輝いとった✨ 隠れ実力者',j:[{e:'💻',n:'Webエンジニア'},{e:'🎨',n:'イラストレーター'},{e:'📊',n:'マーケティング分析'},{e:'📝',n:'テクニカルライター'}]},
+      SIMR:{e:'🐦',n:'キジちゃん',c:'のんびり自由に空高く♪\nマイペースの極み',j:[{e:'📋',n:'経理・財務'},{e:'💻',n:'データ入力・事務'},{e:'📚',n:'図書館司書'},{e:'🌿',n:'ネイリスト・セラピスト'}]},
+      SATG:{e:'🍡',n:'きびだんごプランナー',c:'みんなに配ってチームで最強に！\n仲間思いの知恵者✨',j:[{e:'📊',n:'マーケプランナー'},{e:'💹',n:'経営企画'},{e:'📋',n:'人事制度設計'},{e:'🎯',n:'コンサルアシスタント'}]},
+      SATR:{e:'🐄',n:'蒜山ジャージーちゃん',c:'のんびりだけどみんなの栄養源♪\n安心感の塊',j:[{e:'🏢',n:'総務・労務'},{e:'📋',n:'経理リーダー'},{e:'🏥',n:'クリニック事務長'},{e:'🛡️',n:'コンプライアンス'}]},
+      SAMG:{e:'🌙',n:'鬼ノ城の天文学者',c:'静かに確実に上を目指す\nデータが味方の知性派✨',j:[{e:'💻',n:'データアナリスト'},{e:'📊',n:'リサーチャー'},{e:'🔬',n:'研究開発アシスタント'},{e:'📝',n:'テクニカルライター'}]},
+      SAMR:{e:'🍶',n:'勝山の酒蔵マスター',c:'ゆっくり醸して最高のものを♪\n究極の堅実キャリア',j:[{e:'📋',n:'経理・財務'},{e:'💊',n:'薬剤師助手・調剤'},{e:'📚',n:'事務スペシャリスト'},{e:'🌿',n:'アロマセラピスト'}]}
+    }
+  }
+};
+
+const typeOrder = ['CITG','CITR','CIMG','CIMR','CATG','CATR','CAMG','CAMR','SITG','SITR','SIMG','SIMR','SATG','SATR','SAMG','SAMR'];
+
+// 全セクション描画
+for (const [key, sec] of Object.entries(data)) {
+  const el = document.getElementById(key);
+  let html = `<div class="section-title ${sec.cls}">${sec.title}</div><div class="cards">`;
+  for (const code of typeOrder) {
+    const t = sec.types[code];
+    const s = salary[code];
+    html += `
+      <div class="card ${sec.pref}">
+        <div class="card-top">
+          <span class="card-emoji">${t.e}</span>
+          <div class="card-info">
+            <div class="card-code">${code}（${codeToLabel(code)}）</div>
+            <div class="card-name">${t.n}</div>
+          </div>
+        </div>
+        <div class="card-catch">${t.c.replace(/\n/g,'<br>')}</div>
+        <div class="card-salary">
+          <div class="card-salary-label">💰 年収アップポテンシャル</div>
+          <div class="card-salary-value"><span>+</span>${s.min}〜${s.max}<span>万円</span></div>
+        </div>
+        <div class="card-jobs">
+          ${t.j.map(j => `<div class="card-job"><span class="card-job-emoji">${j.e}</span>${j.n}</div>`).join('')}
+        </div>
+      </div>`;
+  }
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+function showTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.closest('.tab').classList.add('active');
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>

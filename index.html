@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🍑 広島・岡山キャリア年収アップ診断</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink: #ff6b9d; --pink-light: #fff0f5; --orange: #ff9a56;
+      --peach: #ffb5a7; --dark: #3a3a3a; --white: #ffffff; --bg: #fff8f0;
+      --gradient-main: linear-gradient(135deg, #ff6b9d 0%, #ff9a56 50%, #ffd700 100%);
+      --gradient-hiroshima: linear-gradient(135deg, #ff6b9d 0%, #ff4757 100%);
+      --gradient-okayama: linear-gradient(135deg, #ffb5a7 0%, #ff9a56 100%);
+      --gradient-male: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      --gradient-female: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      --shadow: 0 4px 20px rgba(255,107,157,0.15);
+      --shadow-strong: 0 8px 32px rgba(255,107,157,0.25);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Zen Maru Gothic',sans-serif; background:var(--bg); color:var(--dark); min-height:100vh; overflow-x:hidden; }
+    .screen { display:none; min-height:100vh; padding:20px; animation:fadeIn .5s ease; }
+    .screen.active { display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes bounceIn { 0%{transform:scale(.3);opacity:0} 50%{transform:scale(1.05)} 70%{transform:scale(.95)} 100%{transform:scale(1);opacity:1} }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+    @keyframes sparkle { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.2)} }
+    @keyframes slideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+
+    .start-screen { text-align:center; gap:24px; }
+    .start-emoji { font-size:80px; animation:float 3s ease-in-out infinite; }
+    .start-title { font-size:26px; font-weight:900; background:var(--gradient-main); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; line-height:1.5; }
+    .start-subtitle { font-size:15px; color:#888; line-height:1.7; }
+    .start-tags { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:8px 0; }
+    .start-tag { background:var(--white); border:2px solid var(--peach); border-radius:50px; padding:6px 14px; font-size:12px; font-weight:700; color:var(--pink); }
+    .btn-start { background:var(--gradient-main); color:var(--white); border:none; border-radius:50px; padding:18px 48px; font-size:20px; font-weight:900; font-family:'Zen Maru Gothic',sans-serif; cursor:pointer; box-shadow:var(--shadow-strong); transition:all .3s ease; letter-spacing:2px; }
+    .btn-start:hover { transform:translateY(-2px); }
+    .start-note { font-size:13px; color:#aaa; }
+
+    /* 選択画面共通 */
+    .select-screen { text-align:center; gap:24px; max-width:500px; width:100%; margin:0 auto; }
+    .select-title { font-size:22px; font-weight:900; color:var(--dark); line-height:1.5; }
+    .select-cards { display:flex; gap:16px; width:100%; }
+    .select-card { flex:1; background:var(--white); border:3px solid #eee; border-radius:24px; padding:28px 16px; cursor:pointer; transition:all .3s ease; text-align:center; }
+    .select-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-strong); }
+    .select-card-emoji { font-size:52px; display:block; margin-bottom:12px; }
+    .select-card-name { font-size:20px; font-weight:900; margin-bottom:6px; }
+    .select-card-sub { font-size:13px; color:#999; line-height:1.5; }
+    .select-card.male:hover { border-color:#4facfe; }
+    .select-card.male .select-card-name { color:#4facfe; }
+    .select-card.female:hover { border-color:#f5576c; }
+    .select-card.female .select-card-name { color:#f5576c; }
+    .select-card.hiroshima:hover { border-color:#ff4757; }
+    .select-card.hiroshima .select-card-name { color:#ff4757; }
+    .select-card.okayama:hover { border-color:#ff9a56; }
+    .select-card.okayama .select-card-name { color:#ff9a56; }
+    .select-note { font-size:13px; color:#aaa; }
+
+    /* 質問画面 */
+    .question-screen { max-width:500px; width:100%; margin:0 auto; padding:20px; gap:16px; }
+    .progress-bar-container { width:100%; background:var(--white); border-radius:50px; height:10px; overflow:hidden; box-shadow:inset 0 2px 4px rgba(0,0,0,.05); }
+    .progress-bar { height:100%; border-radius:50px; transition:width .5s ease; }
+    .progress-bar.hiroshima { background:var(--gradient-hiroshima); }
+    .progress-bar.okayama { background:var(--gradient-okayama); }
+    .progress-text { font-size:14px; font-weight:700; }
+    .progress-text.hiroshima { color:#ff4757; }
+    .progress-text.okayama { color:#ff9a56; }
+    .question-card { background:var(--white); border-radius:24px; padding:28px 20px; box-shadow:var(--shadow); text-align:center; width:100%; }
+    .question-number { display:inline-block; color:var(--white); font-size:13px; font-weight:900; padding:4px 14px; border-radius:50px; margin-bottom:14px; }
+    .question-number.hiroshima { background:var(--gradient-hiroshima); }
+    .question-number.okayama { background:var(--gradient-okayama); }
+    .question-text { font-size:18px; font-weight:900; line-height:1.7; margin-bottom:20px; }
+    .choices { display:flex; flex-direction:column; gap:10px; }
+    .choice-btn { background:var(--white); border:2.5px solid #eee; border-radius:14px; padding:14px 16px; font-size:14.5px; font-weight:700; font-family:'Zen Maru Gothic',sans-serif; color:var(--dark); cursor:pointer; transition:all .3s ease; text-align:left; line-height:1.5; }
+    .choice-btn:hover { border-color:var(--pink); background:var(--pink-light); transform:translateY(-2px); }
+    .choice-btn.selected { border-color:var(--pink); background:var(--pink-light); box-shadow:var(--shadow); }
+
+    /* ローディング */
+    .loading-screen { text-align:center; gap:24px; }
+    .loading-emoji { font-size:60px; animation:float 2s ease-in-out infinite; }
+    .loading-text { font-size:20px; font-weight:900; color:var(--pink); }
+    .loading-sub { font-size:14px; color:#999; }
+    .loading-dots { display:flex; justify-content:center; gap:8px; }
+    .loading-dot { width:12px; height:12px; border-radius:50%; background:var(--pink); animation:sparkle 1.4s ease-in-out infinite; }
+    .loading-dot:nth-child(2) { animation-delay:.2s; }
+    .loading-dot:nth-child(3) { animation-delay:.4s; }
+
+    /* 結果画面 */
+    .result-screen { max-width:500px; width:100%; margin:0 auto; padding:20px; gap:18px; padding-bottom:40px; }
+    .result-header { text-align:center; font-size:15px; font-weight:700; color:var(--pink); }
+    .result-badges { display:flex; gap:8px; justify-content:center; margin-bottom:4px; }
+    .badge { display:inline-block; padding:4px 14px; border-radius:50px; font-size:12px; font-weight:900; color:white; }
+    .badge.hiroshima { background:var(--gradient-hiroshima); }
+    .badge.okayama { background:var(--gradient-okayama); }
+    .badge.male { background:var(--gradient-male); }
+    .badge.female { background:var(--gradient-female); }
+    .result-card { background:var(--white); border-radius:24px; padding:28px 20px; box-shadow:var(--shadow-strong); text-align:center; width:100%; position:relative; overflow:hidden; }
+    .result-card::before { content:''; position:absolute; top:0; left:0; right:0; height:5px; }
+    .result-card.hiroshima::before { background:var(--gradient-hiroshima); }
+    .result-card.okayama::before { background:var(--gradient-okayama); }
+    .result-type-emoji { font-size:68px; display:block; margin:14px 0; animation:bounceIn .8s ease; }
+    .result-type-name { font-size:26px; font-weight:900; -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:10px; }
+    .result-type-name.hiroshima { background:var(--gradient-hiroshima); -webkit-background-clip:text; background-clip:text; }
+    .result-type-name.okayama { background:var(--gradient-okayama); -webkit-background-clip:text; background-clip:text; }
+    .result-catch { font-size:15px; font-weight:700; color:#666; line-height:1.7; }
+
+    .salary-card { background:linear-gradient(135deg,#fff9e6,#fff0f5); border-radius:24px; padding:24px; text-align:center; width:100%; border:2px solid #ffd700; }
+    .salary-title { font-size:16px; font-weight:900; color:var(--dark); margin-bottom:8px; }
+    .salary-amount { font-size:36px; font-weight:900; color:#ff4757; margin:8px 0; line-height:1.3; }
+    .salary-amount span { font-size:18px; }
+    .salary-note { font-size:13px; color:#999; line-height:1.5; }
+    .salary-bar-container { width:100%; background:#eee; border-radius:50px; height:20px; margin:12px 0; overflow:hidden; position:relative; }
+    .salary-bar { height:100%; border-radius:50px; transition:width 1.5s ease; background:linear-gradient(90deg,#ffd700,#ff6b9d); }
+    .salary-bar-label { position:absolute; right:8px; top:50%; transform:translateY(-50%); font-size:11px; font-weight:900; color:white; }
+
+    .result-section { background:var(--white); border-radius:24px; padding:22px; box-shadow:var(--shadow); width:100%; }
+    .result-section-title { font-size:17px; font-weight:900; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+    .result-section ul { list-style:none; padding:0; }
+    .result-section li { padding:7px 0; font-size:14px; line-height:1.6; border-bottom:1px dashed #eee; text-align:left; }
+    .result-section li:last-child { border-bottom:none; }
+    .result-section li::before { content:'✓ '; color:var(--pink); font-weight:900; }
+
+    .jobs-card { background:var(--white); border-radius:24px; padding:22px; box-shadow:var(--shadow); width:100%; }
+    .jobs-title { font-size:17px; font-weight:900; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+    .jobs-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .job-item { background:var(--bg); border-radius:14px; padding:14px; text-align:center; }
+    .job-item-emoji { font-size:28px; display:block; margin-bottom:6px; }
+    .job-item-name { font-size:13px; font-weight:900; color:var(--dark); }
+
+    .cta-card { background:var(--white); border:3px solid #06c755; border-radius:24px; padding:24px; text-align:center; width:100%; }
+    .cta-title { font-size:17px; font-weight:900; color:#06c755; margin-bottom:10px; line-height:1.5; }
+    .cta-text { font-size:13px; color:#666; margin-bottom:14px; line-height:1.7; }
+    .cta-highlight { background:linear-gradient(transparent 60%,#fff9c4 60%); font-weight:900; }
+    .btn-cta { display:inline-block; background:#06c755; color:var(--white); border:none; border-radius:50px; padding:15px 36px; font-size:17px; font-weight:900; font-family:'Zen Maru Gothic',sans-serif; cursor:pointer; box-shadow:0 4px 16px rgba(6,199,85,.3); transition:all .3s ease; text-decoration:none; }
+    .btn-cta:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(6,199,85,.4); }
+    .btn-retry { background:none; border:2px solid #ccc; border-radius:50px; padding:12px 32px; font-size:14px; font-weight:700; font-family:'Zen Maru Gothic',sans-serif; color:#999; cursor:pointer; transition:all .3s ease; }
+    .btn-retry:hover { border-color:var(--pink); color:var(--pink); }
+    .animate-in { animation:slideUp .5s ease forwards; opacity:0; }
+    .animate-in:nth-child(1){animation-delay:.1s} .animate-in:nth-child(2){animation-delay:.2s}
+    .animate-in:nth-child(3){animation-delay:.35s} .animate-in:nth-child(4){animation-delay:.5s}
+    .animate-in:nth-child(5){animation-delay:.65s} .animate-in:nth-child(6){animation-delay:.8s}
+    .animate-in:nth-child(7){animation-delay:.95s} .animate-in:nth-child(8){animation-delay:1.1s}
+    .animate-in:nth-child(9){animation-delay:1.25s}
+  </style>
+</head>
+<body>
+
+  <!-- スタート -->
+  <div id="start-screen" class="screen start-screen active">
+    <div class="start-emoji">🍑</div>
+    <h1 class="start-title">あんたの年収アップ力<br>方言で診断じゃけぇ！</h1>
+    <p class="start-subtitle">広島・岡山の方言で答えるだけで<br>キャリアタイプと年収アップ幅がわかる✨</p>
+    <div class="start-tags">
+      <span class="start-tag">📝 15問</span>
+      <span class="start-tag">🎀 全64タイプ</span>
+      <span class="start-tag">💰 年収UP幅</span>
+      <span class="start-tag">💼 向いてる職種</span>
+    </div>
+    <button class="btn-start" onclick="goTo('gender-screen')">診断スタート！</button>
+    <p class="start-note">※ 約2〜3分で完了します</p>
+  </div>
+
+  <!-- 性別選択 -->
+  <div id="gender-screen" class="screen select-screen">
+    <p class="select-title">まず教えて！あんたは…？</p>
+    <div class="select-cards">
+      <div class="select-card male" onclick="selectGender('male')">
+        <span class="select-card-emoji">👨</span>
+        <div class="select-card-name">男性</div>
+        <div class="select-card-sub">男性向けの<br>キャラで診断！</div>
+      </div>
+      <div class="select-card female" onclick="selectGender('female')">
+        <span class="select-card-emoji">👩</span>
+        <div class="select-card-name">女性</div>
+        <div class="select-card-sub">女性向けの<br>キャラで診断！</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 県選択 -->
+  <div id="pref-screen" class="screen select-screen">
+    <p class="select-title">次に、どっちの県で診断する？🤔</p>
+    <div class="select-cards">
+      <div class="select-card hiroshima" onclick="selectPref('hiroshima')">
+        <span class="select-card-emoji">⛩️</span>
+        <div class="select-card-name">広島県版</div>
+        <div class="select-card-sub">「ぶち当てる\nけぇ！」</div>
+      </div>
+      <div class="select-card okayama" onclick="selectPref('okayama')">
+        <span class="select-card-emoji">🍑</span>
+        <div class="select-card-name">岡山県版</div>
+        <div class="select-card-sub">「でぇれぇ当たる\nけん！」</div>
+      </div>
+    </div>
+    <p class="select-note">住んどる県 or 好きなほうでOK！</p>
+  </div>
+
+  <!-- 質問 -->
+  <div id="question-screen" class="screen question-screen">
+    <div class="progress-text" id="progress-text">Q1 / 15</div>
+    <div class="progress-bar-container"><div class="progress-bar" id="progress-bar" style="width:6.67%"></div></div>
+    <div class="question-card" id="question-card">
+      <span class="question-number" id="question-number">Q1</span>
+      <p class="question-text" id="question-text"></p>
+      <div class="choices" id="choices"></div>
+    </div>
+  </div>
+
+  <!-- ローディング -->
+  <div id="loading-screen" class="screen loading-screen">
+    <div class="loading-emoji">🔮</div>
+    <p class="loading-text" id="loading-text">診断中じゃけぇ…</p>
+    <p class="loading-sub" id="loading-sub">あんたのキャリアタイプを分析しとるよ！</p>
+    <div class="loading-dots"><div class="loading-dot"></div><div class="loading-dot"></div><div class="loading-dot"></div></div>
+  </div>
+
+  <!-- 結果 -->
+  <div id="result-screen" class="screen result-screen"></div>
+
+<script>
+let selectedGender = '', selectedPref = '', currentQuestion = 0;
+const scores = {C:0,S:0,I:0,A:0,T:0,M:0,G:0,R:0};
+
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function selectGender(g) { selectedGender = g; goTo('pref-screen'); }
+function selectPref(p) {
+  selectedPref = p;
+  goTo('question-screen');
+  document.getElementById('progress-bar').className = 'progress-bar ' + p;
+  document.getElementById('question-number').className = 'question-number ' + p;
+  document.getElementById('progress-text').className = 'progress-text ' + p;
+  showQuestion(0);
+}
+
+// ===== 15問 =====
+function getQuestions() {
+  const h = selectedPref === 'hiroshima';
+  return [
+    { text: h ? '仕事でチャンスが転がってきた。\nあんたどうする？' : '仕事でチャンスが転がってきたんじゃけど、\nあんたどうするん？',
+      choices: [
+        { text: h ? '🔥 考える前にもう手ぇ挙げとる！\n「やります！」が口癖じゃけぇ' : '🔥 考える前にもう手ぇ挙げとる！\n「やります！」が口癖じゃけん', scores:{C:3} },
+        { text: h ? '🌸 まず情報集めて判断するわ。\n失敗はしたくないけぇね' : '🌸 まず情報集めて判断するわ。\n失敗はしたくないけんね', scores:{S:2,A:1} },
+        { text: h ? '✨ ピンときたらやる！\n直感がいちばん当たるんよ' : '✨ ピンときたらやる！\n直感がいちばん当たるんじゃ', scores:{C:2,I:1} },
+        { text: h ? '📊 リスクと見返りをちゃんと\n天秤にかけてからじゃないとね' : '📊 リスクと見返りをちゃんと\n天秤にかけんとおえんじゃろ', scores:{S:3} }
+      ]},
+    { text: h ? '大事な決断を迫られた。\n何をいちばん信じる？' : '大事な決断を迫られたんじゃけど、\n何をいちばん信じる？',
+      choices: [
+        { text: '✨ 自分の直感！理由は説明でき\nんけど「これ！」ってわかるんよ', scores:{I:3} },
+        { text: '📊 データと数字。感覚じゃのうて\nちゃんとした根拠で選ぶわ', scores:{A:3} },
+        { text: '🤝 信頼できる人の意見も聞いて\n総合的に判断したいタイプ', scores:{A:2,T:1} },
+        { text: '💫 体がこっちって反応しとる。\nその感覚に従うことにしとる', scores:{I:2,C:1} }
+      ]},
+    { text: h ? '仕事で成果出したとき、\nいちばん嬉しいのは？' : '仕事で成果出したとき、\nいちばん嬉しいんはどれ？',
+      choices: [
+        { text: '🎉 みんなで「やったー！」って\n喜び合える瞬間がいちばん！', scores:{T:3} },
+        { text: '💪 自分の力でやり切った！って\n実感できるのがたまらん！', scores:{M:3} },
+        { text: '🥰 チームに「ありがとう」って\n言われた瞬間。嬉しすぎて泣く', scores:{T:2,R:1} },
+        { text: '🔥 次はもっといける！って\nワクワクが止まらんとき！', scores:{M:1,G:2} }
+      ]},
+    { text: h ? 'ぶっちゃけ、5年後\nどうなっとりたい？' : 'ぶっちゃけ、5年後\nどうなっとりたいん？',
+      choices: [
+        { text: h ? '🚀 今とは全然違うレベルの自分！\nぶち成長しとりたい' : '🚀 今とは全然違うレベルの自分！\nでぇれぇ成長しとりたい', scores:{G:3} },
+        { text: '🏠 好きな人と穏やかに暮らせ\nとったらそれがいちばん幸せ', scores:{R:3} },
+        { text: '🎯 誰にも負けん専門スキルで\n「プロ」って呼ばれたい！', scores:{G:2,M:1} },
+        { text: '💰 安定した収入で趣味も推しも\n楽しめる生活がしたいなぁ', scores:{R:2,S:1} }
+      ]},
+    { text: h ? '新しいプロジェクト任された！\nまず何する？' : '新しいプロジェクト任されたんじゃけど、\nまず何するん？',
+      choices: [
+        { text: '🏃 とりあえず動く！やりながら\n考えるのがいちばん早いわ', scores:{C:2,M:1} },
+        { text: '👥 まずチームで作戦会議！\nみんなの知恵集めたほうがええ', scores:{S:1,T:2} },
+        { text: '📝 計画立ててから必要な人を\n巻き込む。段取り大事！', scores:{C:1,A:1,T:1} },
+        { text: '🎨 一人でまず形にしてみて、\nそれからみんなに見せるわ', scores:{M:2,S:1} }
+      ]},
+    { text: h ? '転職先を2つで迷っとる。\n決め手は何にする？' : '転職先を2つで迷っとるんじゃけど、\n決め手は何にする？',
+      choices: [
+        { text: '✨ ワクワクするほう！\n成長できそうな匂いがするほう！', scores:{I:2,G:1} },
+        { text: '📊 年収・福利厚生・通勤時間を\n冷静に比較して条件がええほう', scores:{A:2,R:1} },
+        { text: '🤝 人間関係がよさそうなほう！\n楽しく働けるかがいちばん大事', scores:{I:1,T:1,R:1} },
+        { text: '🎯 自分のスキルがいちばん\n活かせるほう。市場価値上げたい', scores:{A:1,G:1,M:1} }
+      ]},
+    { text: h ? 'まったく経験のない仕事を\n任されたんじゃけど…' : '経験ゼロの仕事を\n任されたんじゃけど、どうする？',
+      choices: [
+        { text: '💨 とりあえずやってみる！\n失敗してから考えたらええんよ', scores:{C:3} },
+        { text: '🗣️ できる人を探して教えて\nもらう。それがいちばん早い', scores:{S:1,T:2} },
+        { text: '🔍 まずネットで調べまくって\n知識入れてから動く', scores:{S:2,A:1} },
+        { text: '🎨 自分なりのやり方で\nまず小さく試してみるかな', scores:{C:2,M:1} }
+      ]},
+    { text: h ? '職場で困ったことが起きた！\nあんたの行動パターンは？' : '職場で困ったことが起きた！\nあんたどうする？',
+      choices: [
+        { text: '🗣️ すぐ誰かに相談！話したら\nなんとかなること多いしね', scores:{T:3} },
+        { text: '🔍 まず自分で調べて考える。\nダメやったら聞くわ', scores:{M:2,A:1} },
+        { text: '🤫 信頼できる一人にだけ\nこっそり相談するかな…', scores:{T:1,M:1,I:1} },
+        { text: '💪 自分で全部解決する！\n人に頼るのは最終手段じゃ', scores:{M:3} }
+      ]},
+    { text: h ? 'お昼ご飯のお店、\nどうやって選ぶ？' : 'お昼ご飯のお店、\nどうやって決めるん？',
+      choices: [
+        { text: '✨ 「ここ雰囲気ええ！」\n通りかかって直感で決める', scores:{I:3} },
+        { text: '📱 口コミサイトの評価と\nメニューをしっかりチェック', scores:{A:3} },
+        { text: '🤝 友達のおすすめに乗っかる！\nハズレないし楽ちん♪', scores:{I:1,T:2} },
+        { text: '📝 メニュー・値段・距離を\nリサーチしてから決定する', scores:{A:2,S:1} }
+      ]},
+    { text: h ? '年収100万上がったら\n何に使う？正直に！' : '年収100万上がったら\n何に使うん？正直に！',
+      choices: [
+        { text: '📚 自己投資！資格・スクール・\n新しい経験に全ツッパ！', scores:{G:3} },
+        { text: '🏦 貯金と日々の暮らしを\n豊かにするのに使いたい♪', scores:{R:3} },
+        { text: '✈️ 旅行や色んな体験に使って\n視野を広げたいなぁ', scores:{G:2,I:1} },
+        { text: '💹 将来のための資産運用！\nお金にも働いてもらわんと', scores:{R:2,A:1} }
+      ]},
+    { text: h ? '仕事で大きなミスした…\nあんたの反応は？' : '仕事で大きなミスしてもうた…\nあんたどうなる？',
+      choices: [
+        { text: '🔥 すぐ立ち直る！次で\n取り返したるけぇ見とけよ！', scores:{C:2,I:1} },
+        { text: '📊 原因を徹底分析して二度と\n同じ失敗せん仕組みを作る', scores:{S:1,A:2} },
+        { text: '🤝 信頼できる人に話して\n気持ちを切り替える。一人は無理', scores:{T:2,I:1} },
+        { text: h ? '😔 引きずるけど…次は\nぶち準備してからやる' : '😔 引きずるけど…次は\nぼっけぇ準備してからやる', scores:{S:2,R:1} }
+      ]},
+    { text: h ? '理想の上司・先輩って\nどんな人？' : '理想の上司・先輩って\nどんな人がええ？',
+      choices: [
+        { text: '🔥 一緒に成長できる熱い人！\n背中で語ってくれるタイプ', scores:{T:1,G:2} },
+        { text: '🕊️ 自由にやらせてくれる人。\n信じて任せてくれるのが最高', scores:{M:2,G:1} },
+        { text: '🛡️ ちゃんと守ってくれる人。\n評価もフェアで安心できる', scores:{T:1,R:2} },
+        { text: '🎓 的確なアドバイスをくれる\nプロフェッショナルな先輩', scores:{A:1,M:1,R:1} }
+      ]},
+    { text: h ? '理想の休日の過ごし方、\nぶっちゃけどれ？' : '理想の休日の過ごし方、\nぶっちゃけどれがええ？',
+      choices: [
+        { text: '🏄 新しいことに挑戦！\nアクティブに過ごしたい！', scores:{C:1,G:1,I:1} },
+        { text: '☕ 友達とカフェでまったり\n語るのがいちばん好き♪', scores:{T:2,R:1} },
+        { text: '🛋️ 家でゆっくり一人時間を\n満喫するのが至福のとき', scores:{M:2,R:1} },
+        { text: '📖 セミナーや勉強会で\n自分磨きの時間に充てる', scores:{G:2,A:1} }
+      ]},
+    { text: h ? '正直いちばん怖いのは\nどれ？本音で答えんさい' : '正直いちばん怖いのは\nどれ？本音で答えてみんさい',
+      choices: [
+        { text: '😨 このまま何も変わらんで\n同じ毎日が続くこと…', scores:{G:2,C:1} },
+        { text: '😰 せっかく築いたものが\n崩れて失うこと…', scores:{R:2,S:1} },
+        { text: '😢 周りがどんどん先に行って\n自分だけ取り残されること…', scores:{T:1,G:1,C:1} },
+        { text: '😔 本当にやりたいことが\nわからんまま歳をとること…', scores:{I:2,M:1} }
+      ]},
+    { text: h ? '最後！あんたが仕事で\nいちばん大事にしとることは？' : '最後じゃけん！仕事で\nいちばん大事にしとることは？',
+      choices: [
+        { text: h ? '🔥 挑戦！新しいことにぶち\nかましていくのが生きがい！' : '🔥 挑戦！新しいことにぼっけぇ\nかましていくのが生きがい！', scores:{C:2,G:1} },
+        { text: '🌸 安心！心穏やかに働ける\n環境がいちばん大事なんよ', scores:{S:1,R:2} },
+        { text: '🤝 つながり！ええ仲間と\n一緒に働けるのが最高の幸せ', scores:{T:2,I:1} },
+        { text: '💎 実力！自分の腕で認められて\nちゃんと評価されたい', scores:{M:2,A:1} }
+      ]}
+  ];
+}
+
+// ===== ベースタイプ（強み・戦略・年収は男女共通） =====
+const base = {
+  CITG: { salary:{min:80,max:150,bar:85}, strengths:['行動力がピカイチ！チャンスを誰よりも早くつかむ','直感で「これ！」を見抜くセンスがある','チームを盛り上げてみんなのやる気を引き出す','成長意欲が高くてどんどん上のステージに行ける'], strategy:['リーダーやマネージャー候補として市場価値が高い','人を巻き込む力を「マネジメント経験」に変換しよう','成果を出したら堂々と年収交渉。あんたならいける','プロに相談したら驚きの年収提示が出るかも'] },
+  CITR: { salary:{min:50,max:100,bar:60}, strengths:['人から自然と好かれる天性のキャラクター','行動力と安定感の理想的なバランス','チームの空気をよくする癒しの才能','直感で人の気持ちを察する力がある'], strategy:['「あの人がおると安心」は最強の市場価値','人間関係力を活かせるポジションで年収UP','信頼を「ポジションUP」に変換していこう','長く愛される人材＝安定的に年収が上がり続けるタイプ'] },
+  CIMG: { salary:{min:100,max:180,bar:92}, strengths:['自分だけの道を切り開く突破力がすごい','直感力が鋭くてええもの見抜く目がある','成長意欲MAXで止まっとれんタイプ','フットワーク軽くてスピード感がすごい'], strategy:['フリーランスや成果報酬型で年収爆上げの可能性','クリエイティブ系・専門職で力を発揮しやすい','自分のスキルを「市場価値」として発信していこう','エージェントに相談したら年収の天井がぶち上がるで'] },
+  CIMR: { salary:{min:40,max:90,bar:50}, strengths:['自分のペースを大切にできる芯の強さ','直感でええものを選び取るセンスが抜群','行動力はあるけぇいざというときは動ける','独自の世界観で人を惹きつけるオーラがある'], strategy:['自分のペースで働ける環境を最優先で選ぼう','リモートワーク・フレックス制度がある会社が◎','センスを活かせるポジションで市場価値UP','焦らず確実に自分のキャリアを築いていこう'] },
+  CATG: { salary:{min:80,max:150,bar:83}, strengths:['分析力と行動力を両方持っとる最強タイプ','データに基づいた判断で失敗しにくい','チームをまとめて大きな成果を出せる','冷静さと熱さのバランスが絶妙'], strategy:['PM・ディレクター・マーケ職で年収大幅UP','実績を数字で語れるようにしとくと転職で強い','チームの成果を自分の評価に変換できる環境を選ぼう','プロに相談したら管理職年収が見えてくるで'] },
+  CATR: { salary:{min:40,max:90,bar:52}, strengths:['計画的に物事を進める力がピカイチ','チームメンバーへの気配りが素晴らしい','分析力があるけぇミスが少ない安心感','穏やかやけど芯はしっかりしとる'], strategy:['バックオフィス・管理系で安定的に年収UP','「この人がおったら回る」は最高の評価','長期的にキャリアを積み上げるのが得意なタイプ','プロに相談して最適なキャリアルートを見つけよう'] },
+  CAMG: { salary:{min:80,max:160,bar:80}, strengths:['分析力と専門性で勝負できるプロフェッショナル','自分の力で成果を出すけぇスキルが身につく','成長意欲が高くてクオリティへのこだわりが強い','データを活かした判断力で信頼される'], strategy:['専門スキルを極めて市場価値を上げるのが王道','資格・スキルアップへの投資がダイレクトに返る','スペシャリスト枠や成果報酬型を狙おう','スキル見せたら想像以上の年収提示が出るかも'] },
+  CAMR: { salary:{min:30,max:80,bar:42}, strengths:['好きなことを仕事にする力がある','分析力があるけぇ夢見がちにならない堅実さ','自分のペースで着実に進められる','行動力と堅実さのバランスがええ'], strategy:['好きなこと×市場ニーズの交差点を見つけよう','安定を確保しながらスキルアップに投資','副業やスモールビジネスも視野に入れてみて','キャリアの棚卸しをプロにしてもらうと発見があるで'] },
+  SITG: { salary:{min:50,max:100,bar:58}, strengths:['周りから自然と愛されるキャラクター','直感でチームの空気を読む力がすごい','堅実やけど成長もちゃんとしていくタイプ','困ったときに頼られるポジションが取れる'], strategy:['社内での信頼を「昇進・昇格」に変えよう','人間関係力を活かせるポジションで年収UP','堅実にスキルを積みながらここぞでアピール','プロに相談して「隠れた市場価値」を見つけてもらおう'] },
+  SITR: { salary:{min:30,max:70,bar:38}, strengths:['安定感と安心感で周りを癒す力がある','直感力で人の気持ちがわかるけぇ信頼される','チームに欠かせない存在になれる','穏やかやけど芯はしっかりしとる'], strategy:['ホスピタリティ系・サポート職で力を発揮','居心地のいい職場を選ぶことが長期的にプラス','「あんたがおると安心」は転職でもアピールできる','じわじわ信頼を貯めて着実にポジションUPしていこう'] },
+  SIMG: { salary:{min:60,max:120,bar:68}, strengths:['黙々とスキルを磨く集中力がすごい','直感でええ方向を選べるセンスがある','気づいたら周りがびっくりするほど成長しとる','堅実さと成長意欲のバランスが絶妙'], strategy:['密かに磨いたスキルを「見える化」するのが鍵','ポートフォリオや実績をまとめて市場に出そう','転職では「実はこんなことできるんです」が刺さる','隠れたスキルの市場価値をプロに数字にしてもらおう'] },
+  SIMR: { salary:{min:30,max:60,bar:33}, strengths:['自分のペースを守れる強さがある','直感で心地よい環境を選べるセンス','無理をせんけぇ長く続けられる安定感','マイペースやけどちゃんと結果は出す'], strategy:['ストレスの少ない職場＝長期的に年収安定','自分のペースで働ける環境を最優先で選ぼう','好きなことを仕事にすると自然とスキルが伸びる','「無理なく年収が上がるルート」をプロと見つけよう'] },
+  SATG: { salary:{min:60,max:120,bar:65}, strengths:['情報収集力と分析力がピカイチ','チームの中で「頼れる人」ポジションが取れる','堅実やけど成長もちゃんと見据えとる','冷静な判断でチームを支えられる'], strategy:['企画・マーケ・データ分析系が天職かも','「この人に聞けばわかる」ブランドを作ろう','専門知識を武器に年収交渉は数字で勝負','プロに「参謀スキル」の市場価値を確認しよう'] },
+  SATR: { salary:{min:30,max:70,bar:35}, strengths:['場の雰囲気を整える天才','計画的にチームを運営できる安定感','みんなから信頼される安心感がある','堅実に成果を積み上げる力がある'], strategy:['管理職やバックオフィス系で力を発揮','安定した環境で長期的にキャリアを積もう','信頼と実績で自然と年収もポジションも上がるタイプ','「安定×年収UP」の最適ルートをプロに相談しよう'] },
+  SAMG: { salary:{min:50,max:110,bar:60}, strengths:['分析力と集中力で深い成果を出せる','堅実×成長意欲＝最強の組み合わせ','一人で黙々と進められる自律性がある','データに基づく判断で信頼される'], strategy:['専門性を極めてスペシャリストを目指そう','エンジニア・アナリスト・研究職系が合うかも','資格取得がダイレクトに年収に返ってくるタイプ','専門スキルの市場価値をプロに正確に把握してもらおう'] },
+  SAMR: { salary:{min:20,max:60,bar:28}, strengths:['焦らず着実に物事を進める安定感がすごい','分析力があるけぇミスが少ない','マイペースに確実にスキルを積み上げる','長期的な視点でキャリアを考えられる'], strategy:['安定×専門性＝最強のキャリア戦略','今の仕事をじっくり極めるのもアリ','転職するなら「条件アップ」を数字で狙い撃ち','自分の市場価値を客観的に知ることが第一歩'] }
+};
+
+// ===== キャラクター差分（男女×県で64パターン） =====
+const chars = {
+  hiroshima_male: {
+    CITG:{emoji:'⚾',name:'カープの4番キャプテン',catch:'チームを率いてぶち打つ！\n頼れる大黒柱タイプ',jobs:[{e:'📊',n:'営業マネージャー'},{e:'🚀',n:'事業開発リーダー'},{e:'🏢',n:'プロジェクトマネージャー'},{e:'💼',n:'経営企画'}]},
+    CITR:{emoji:'🍁',name:'宮島の守護者',catch:'みんなを守りながら\n揺るがない信頼を築く男',jobs:[{e:'🤝',n:'人事マネージャー'},{e:'🏫',n:'教育研修リーダー'},{e:'🛡️',n:'カスタマーサクセス'},{e:'👥',n:'チームリーダー'}]},
+    CIMG:{emoji:'⛩️',name:'厳島の一刀流',catch:'自分の腕一本でのし上がる！\n孤高の挑戦者',jobs:[{e:'💻',n:'フリーランスエンジニア'},{e:'📈',n:'トップ営業'},{e:'🎯',n:'コンサルタント'},{e:'🚀',n:'起業家'}]},
+    CIMR:{emoji:'🦌',name:'宮島の自由鹿',catch:'マイペースが最強。\n自分のルールで生きる男',jobs:[{e:'🎨',n:'クリエイティブ職'},{e:'💻',n:'リモートエンジニア'},{e:'📸',n:'フリーカメラマン'},{e:'🖊️',n:'Webデザイナー'}]},
+    CATG:{emoji:'🏯',name:'広島城の軍師',catch:'データで攻めてチームで勝つ！\n戦略家タイプ',jobs:[{e:'📊',n:'マーケティングMGR'},{e:'🏢',n:'プロジェクトMGR'},{e:'💹',n:'経営コンサル'},{e:'📈',n:'データ戦略責任者'}]},
+    CATR:{emoji:'🍶',name:'西條の醸造マスター',catch:'計画的にチームを育て\n着実に成果を出す男',jobs:[{e:'🏭',n:'生産管理マネージャー'},{e:'📋',n:'品質管理リーダー'},{e:'🏢',n:'総務マネージャー'},{e:'🔧',n:'システム運用管理'}]},
+    CAMG:{emoji:'🖌️',name:'熊野筆の匠',catch:'自分の技で勝負する\nこだわりのプロフェッショナル',jobs:[{e:'💻',n:'シニアエンジニア'},{e:'📊',n:'データアナリスト'},{e:'🔬',n:'研究開発職'},{e:'🎯',n:'技術コンサル'}]},
+    CAMR:{emoji:'🌅',name:'尾道の映画監督',catch:'自分のペースで作品を作る\n堅実な実力派',jobs:[{e:'🎬',n:'映像クリエイター'},{e:'💻',n:'バックエンドエンジニア'},{e:'📝',n:'テクニカルライター'},{e:'🔧',n:'インフラエンジニア'}]},
+    SITG:{emoji:'🐰',name:'大久野島のガーディアン',catch:'みんなを癒しながら\nこっそり成長する守護者',jobs:[{e:'🤝',n:'カスタマーサポートMGR'},{e:'🏫',n:'研修トレーナー'},{e:'🏥',n:'医療事務リーダー'},{e:'📋',n:'労務管理'}]},
+    SITR:{emoji:'🌊',name:'瀬戸内の船長',catch:'穏やかに、でも確実に\nチームを導く安心感の男',jobs:[{e:'🚢',n:'物流マネージャー'},{e:'🏢',n:'総務・庶務リーダー'},{e:'🛡️',n:'品質保証'},{e:'📋',n:'業務改善担当'}]},
+    SIMG:{emoji:'🐈',name:'尾道の路地裏マスター',catch:'こっそり磨いて\n気づいたら最強になっとる男',jobs:[{e:'💻',n:'専門エンジニア'},{e:'🔬',n:'研究職'},{e:'📊',n:'データサイエンティスト'},{e:'🎯',n:'スペシャリスト'}]},
+    SIMR:{emoji:'🍊',name:'因島のはっさく職人',catch:'マイペースに自分の味を極める\n職人気質の男',jobs:[{e:'🔧',n:'技術職・保守'},{e:'💻',n:'社内SE'},{e:'📋',n:'経理・財務'},{e:'🏭',n:'製造管理'}]},
+    SATG:{emoji:'🏯',name:'広島城の参謀',catch:'情報を武器にチームを勝たせる\n頼れる知恵袋',jobs:[{e:'📊',n:'マーケティング分析'},{e:'💹',n:'財務アナリスト'},{e:'🏢',n:'経営企画スタッフ'},{e:'📈',n:'BIコンサル'}]},
+    SATR:{emoji:'🍶',name:'西條の蔵元',catch:'信頼と伝統で\n揺るがないキャリアを築く男',jobs:[{e:'🏢',n:'管理部門マネージャー'},{e:'📋',n:'人事労務'},{e:'🛡️',n:'コンプライアンス'},{e:'🏭',n:'工場長候補'}]},
+    SAMG:{emoji:'🌙',name:'鞆の浦の天文学者',catch:'静かにデータと向き合う\n知性派キャリアビルダー',jobs:[{e:'💻',n:'データエンジニア'},{e:'🔬',n:'AI/ML エンジニア'},{e:'📊',n:'リサーチャー'},{e:'🎯',n:'ITコンサル'}]},
+    SAMR:{emoji:'⚓',name:'呉の造船エンジニア',catch:'堅実にでっかいものを\n作り上げる職人',jobs:[{e:'🔧',n:'インフラエンジニア'},{e:'🏭',n:'設備管理'},{e:'💻',n:'社内システム管理'},{e:'📋',n:'品質管理'}]}
+  },
+  hiroshima_female: {
+    CITG:{emoji:'🍋',name:'しまなみレモンスター',catch:'仲間と一緒にぶち輝く！\n太陽みたいなエネルギーの持ち主✨',jobs:[{e:'💄',n:'PRマーケリーダー'},{e:'🎪',n:'イベントプロデューサー'},{e:'🤝',n:'人材コーディネーター'},{e:'📱',n:'SNSディレクター'}]},
+    CITR:{emoji:'🍁',name:'もみじ饅頭プリンセス',catch:'みんなに愛される癒し系リーダー♪\n信頼貯金がすごい✨',jobs:[{e:'💐',n:'ウェディングプランナー'},{e:'🤝',n:'カスタマーサクセス'},{e:'🏫',n:'キャリアアドバイザー'},{e:'🏥',n:'医療コーディネーター'}]},
+    CIMG:{emoji:'⛩️',name:'厳島パワースポットちゃん',catch:'自分の力でぶち上がる！\nエネルギー溢れる自由人✨',jobs:[{e:'💄',n:'フリーランス美容系'},{e:'📱',n:'インフルエンサー'},{e:'🎨',n:'クリエイティブディレクター'},{e:'🚀',n:'スタートアップ起業'}]},
+    CIMR:{emoji:'🦌',name:'宮島のおしゃれ鹿ちゃん',catch:'マイペースが最強♪\n独自のセンスで居場所を作る',jobs:[{e:'🎨',n:'Webデザイナー'},{e:'📸',n:'フォトグラファー'},{e:'✏️',n:'イラストレーター'},{e:'🌿',n:'インテリアコーディネーター'}]},
+    CATG:{emoji:'🌸',name:'広島城の姫プロデューサー',catch:'データで攻めてチームで勝つ！\n戦略的リーダー✨',jobs:[{e:'📊',n:'マーケティングMGR'},{e:'🎬',n:'コンテンツディレクター'},{e:'🏢',n:'プロジェクトMGR'},{e:'💼',n:'商品企画リーダー'}]},
+    CATR:{emoji:'☕',name:'尾道カフェの看板娘',catch:'計画通りにみんなを幸せに♪\nあったかい安定感の持ち主',jobs:[{e:'🏢',n:'事務マネージャー'},{e:'📋',n:'人事・採用担当'},{e:'💊',n:'医療事務リーダー'},{e:'🎓',n:'スクール運営'}]},
+    CAMG:{emoji:'🖌️',name:'熊野筆アーティスト',catch:'自分の腕で勝負♪\nこだわりの実力派プロ✨',jobs:[{e:'💄',n:'ビューティーアドバイザー'},{e:'💻',n:'UIデザイナー'},{e:'📊',n:'データアナリスト'},{e:'🎯',n:'専門コンサル'}]},
+    CAMR:{emoji:'🌅',name:'尾道坂道フォトグラファー',catch:'好きなことをちゃんと形にする\n堅実おしゃれキャリア✨',jobs:[{e:'📸',n:'フォトグラファー'},{e:'🎨',n:'グラフィックデザイナー'},{e:'📝',n:'ライター・編集'},{e:'🌿',n:'フラワーコーディネーター'}]},
+    SITG:{emoji:'🐰',name:'うさぎ島のムードメーカー',catch:'みんなを癒しながら\nこっそりレベルアップ中♪',jobs:[{e:'🏥',n:'看護師・医療系'},{e:'🤝',n:'福祉コーディネーター'},{e:'🏫',n:'保育士・教育系'},{e:'💐',n:'ブライダルスタッフ'}]},
+    SITR:{emoji:'🌊',name:'瀬戸内のマーメイド',catch:'穏やかに、でも確実に♪\n癒し系最強キャリア',jobs:[{e:'🏥',n:'医療事務'},{e:'📋',n:'一般事務・庶務'},{e:'🤝',n:'受付・コンシェルジュ'},{e:'🛡️',n:'カスタマーサポート'}]},
+    SIMG:{emoji:'🐈',name:'尾道の路地裏にゃんこ',catch:'こっそり磨いて気づいたら\nぶち輝いとった✨ 隠れ実力者',jobs:[{e:'💻',n:'Webエンジニア'},{e:'🎨',n:'イラストレーター'},{e:'📊',n:'マーケティング分析'},{e:'📝',n:'テクニカルライター'}]},
+    SIMR:{emoji:'🍊',name:'因島はっさくちゃん',catch:'マイペース最強説♪\n自分の時間を大切にする堅実派',jobs:[{e:'📋',n:'経理・財務'},{e:'💻',n:'データ入力・事務'},{e:'📚',n:'図書館司書'},{e:'🌿',n:'ネイリスト・セラピスト'}]},
+    SATG:{emoji:'🏯',name:'広島城の知恵袋ちゃん',catch:'情報集めてみんなで勝つ！\n頼れる参謀タイプ✨',jobs:[{e:'📊',n:'マーケティングプランナー'},{e:'💹',n:'経営企画'},{e:'📋',n:'人事制度設計'},{e:'🎯',n:'コンサルアシスタント'}]},
+    SATR:{emoji:'🍶',name:'西條の酒蔵っ子',catch:'みんなの安心基地♪\n信頼と安定で長く愛される存在',jobs:[{e:'🏢',n:'総務・労務'},{e:'📋',n:'経理リーダー'},{e:'🏥',n:'クリニック事務長'},{e:'🛡️',n:'コンプライアンス'}]},
+    SAMG:{emoji:'🌙',name:'鞆の浦の星読みちゃん',catch:'静かに確実に上を目指す\n知性派キャリアビルダー✨',jobs:[{e:'💻',n:'データアナリスト'},{e:'📊',n:'リサーチャー'},{e:'🔬',n:'研究開発アシスタント'},{e:'📝',n:'テクニカルライター'}]},
+    SAMR:{emoji:'🫖',name:'竹原の抹茶マイスター',catch:'ゆっくり丁寧に最高のものを♪\n究極の堅実キャリア',jobs:[{e:'📋',n:'経理・財務'},{e:'💊',n:'薬剤師助手・調剤'},{e:'📚',n:'事務スペシャリスト'},{e:'🌿',n:'アロマセラピスト'}]}
+  },
+  okayama_male: {
+    CITG:{emoji:'🍑',name:'桃太郎キャプテン',catch:'仲間を率いて鬼退治！\nチームの大黒柱タイプ',jobs:[{e:'📊',n:'営業マネージャー'},{e:'🚀',n:'事業開発リーダー'},{e:'🏢',n:'プロジェクトMGR'},{e:'💼',n:'支店長候補'}]},
+    CITR:{emoji:'🍢',name:'きびだんご大将',catch:'みんなに配って信頼を築く！\n安定のリーダー',jobs:[{e:'🤝',n:'人事マネージャー'},{e:'🏫',n:'教育研修リーダー'},{e:'🛡️',n:'カスタマーサクセス'},{e:'👥',n:'チームリーダー'}]},
+    CIMG:{emoji:'🗡️',name:'桃太郎ソロ',catch:'自分の力で鬼に立ち向かう！\n孤高の挑戦者',jobs:[{e:'💻',n:'フリーランスエンジニア'},{e:'📈',n:'トップ営業'},{e:'🎯',n:'コンサルタント'},{e:'🚀',n:'起業家'}]},
+    CIMR:{emoji:'🐕',name:'桃太郎の相棒犬',catch:'忠実にマイペース。\n自分の道を行く男',jobs:[{e:'🎨',n:'クリエイティブ職'},{e:'💻',n:'リモートエンジニア'},{e:'📸',n:'フリーカメラマン'},{e:'🖊️',n:'Webデザイナー'}]},
+    CATG:{emoji:'🏯',name:'岡山城の軍師',catch:'データで攻めてチームで勝つ！\n戦略家タイプ',jobs:[{e:'📊',n:'マーケティングMGR'},{e:'🏢',n:'プロジェクトMGR'},{e:'💹',n:'経営コンサル'},{e:'📈',n:'データ戦略責任者'}]},
+    CATR:{emoji:'🌿',name:'後楽園の庭師頭',catch:'計画的にチームを育て\n美しい成果を出す男',jobs:[{e:'🏭',n:'生産管理MGR'},{e:'📋',n:'品質管理リーダー'},{e:'🏢',n:'総務MGR'},{e:'🔧',n:'システム運用管理'}]},
+    CAMG:{emoji:'🏺',name:'備前焼の名匠',catch:'自分の腕で勝負する\nこだわりのプロフェッショナル',jobs:[{e:'💻',n:'シニアエンジニア'},{e:'📊',n:'データアナリスト'},{e:'🔬',n:'研究開発職'},{e:'🎯',n:'技術コンサル'}]},
+    CAMR:{emoji:'👖',name:'児島デニムの職人',catch:'好きなものを堅実に形にする\nこだわりの男',jobs:[{e:'🎨',n:'プロダクトデザイナー'},{e:'💻',n:'バックエンドエンジニア'},{e:'📝',n:'テクニカルライター'},{e:'🔧',n:'インフラエンジニア'}]},
+    SITG:{emoji:'🐒',name:'桃太郎の知恵猿',catch:'チームのブレーンとして\nこっそり成長する男',jobs:[{e:'🤝',n:'カスタマーサポートMGR'},{e:'🏫',n:'研修トレーナー'},{e:'🏥',n:'医療事務リーダー'},{e:'📋',n:'労務管理'}]},
+    SITR:{emoji:'🌊',name:'瀬戸大橋のエンジニア',catch:'確実にみんなを繋ぐ\n安定の存在',jobs:[{e:'🔧',n:'インフラ管理'},{e:'🏢',n:'総務・庶務リーダー'},{e:'🛡️',n:'品質保証'},{e:'📋',n:'業務改善担当'}]},
+    SIMG:{emoji:'🐈',name:'倉敷の路地裏マスター',catch:'こっそり磨いて\n気づいたら最強になっとる男',jobs:[{e:'💻',n:'専門エンジニア'},{e:'🔬',n:'研究職'},{e:'📊',n:'データサイエンティスト'},{e:'🎯',n:'スペシャリスト'}]},
+    SIMR:{emoji:'🐦',name:'キジの偵察兵',catch:'自由にマイペースで\n高い視点から見渡す男',jobs:[{e:'🔧',n:'技術職・保守'},{e:'💻',n:'社内SE'},{e:'📋',n:'経理・財務'},{e:'🏭',n:'製造管理'}]},
+    SATG:{emoji:'🍡',name:'きびだんご参謀',catch:'情報を武器に\nチームを支える知恵袋',jobs:[{e:'📊',n:'マーケティング分析'},{e:'💹',n:'財務アナリスト'},{e:'🏢',n:'経営企画スタッフ'},{e:'📈',n:'BIコンサル'}]},
+    SATR:{emoji:'🐄',name:'蒜山の牧場主',catch:'のんびりだけど\nみんなの支えになる男',jobs:[{e:'🏢',n:'管理部門MGR'},{e:'📋',n:'人事労務'},{e:'🛡️',n:'コンプライアンス'},{e:'🏭',n:'工場長候補'}]},
+    SAMG:{emoji:'🌙',name:'鬼ノ城の研究者',catch:'静かにデータと向き合う\n知性派キャリアビルダー',jobs:[{e:'💻',n:'データエンジニア'},{e:'🔬',n:'AI/ML エンジニア'},{e:'📊',n:'リサーチャー'},{e:'🎯',n:'ITコンサル'}]},
+    SAMR:{emoji:'🍶',name:'勝山の蔵元',catch:'伝統と堅実さで\n揺るがないキャリアを築く男',jobs:[{e:'🔧',n:'インフラエンジニア'},{e:'🏭',n:'設備管理'},{e:'💻',n:'社内システム管理'},{e:'📋',n:'品質管理'}]}
+  },
+  okayama_female: {
+    CITG:{emoji:'🍑',name:'白桃クイーン',catch:'仲間と一緒にでぇれぇ輝く！\nみんなの太陽みたいな存在✨',jobs:[{e:'💄',n:'PRマーケリーダー'},{e:'🎪',n:'イベントプロデューサー'},{e:'🤝',n:'人材コーディネーター'},{e:'📱',n:'SNSディレクター'}]},
+    CITR:{emoji:'🍇',name:'マスカットエンジェル',catch:'みんなの癒し、うちにまかせて♪\n甘くて優しい信頼のカタマリ',jobs:[{e:'💐',n:'ウェディングプランナー'},{e:'🤝',n:'カスタマーサクセス'},{e:'🏫',n:'キャリアアドバイザー'},{e:'🏥',n:'医療コーディネーター'}]},
+    CIMG:{emoji:'🗡️',name:'桃太郎アドベンチャー',catch:'自分の力でぼっけぇ成長じゃ！\n冒険心あふれるチャレンジャー✨',jobs:[{e:'💄',n:'フリーランス美容系'},{e:'📱',n:'インフルエンサー'},{e:'🎨',n:'クリエイティブディレクター'},{e:'🚀',n:'スタートアップ起業'}]},
+    CIMR:{emoji:'🐕',name:'桃太郎のわんこ',catch:'マイペースに忠実に自分らしく♪\n自由でかわいい実力派',jobs:[{e:'🎨',n:'Webデザイナー'},{e:'📸',n:'フォトグラファー'},{e:'✏️',n:'イラストレーター'},{e:'🌿',n:'インテリアコーディネーター'}]},
+    CATG:{emoji:'🏯',name:'岡山城の軍師ちゃん',catch:'データで攻めてチームで勝つ！\n頭脳派リーダー✨',jobs:[{e:'📊',n:'マーケティングMGR'},{e:'🎬',n:'コンテンツディレクター'},{e:'🏢',n:'プロジェクトMGR'},{e:'💼',n:'商品企画リーダー'}]},
+    CATR:{emoji:'☕',name:'倉敷カフェの店長ちゃん',catch:'計画通りにみんなを幸せに♪\n美観地区みたいに美しいキャリア',jobs:[{e:'🏢',n:'事務マネージャー'},{e:'📋',n:'人事・採用担当'},{e:'💊',n:'医療事務リーダー'},{e:'🎓',n:'スクール運営'}]},
+    CAMG:{emoji:'🏺',name:'備前焼アーティスト',catch:'自分の腕で勝負♪\nこだわりの実力派プロ✨',jobs:[{e:'💄',n:'ビューティーアドバイザー'},{e:'💻',n:'UIデザイナー'},{e:'📊',n:'データアナリスト'},{e:'🎯',n:'専門コンサル'}]},
+    CAMR:{emoji:'👖',name:'児島デニムクリエイター',catch:'好きなことをちゃんと形にする\nこだわりの堅実キャリア✨',jobs:[{e:'📸',n:'フォトグラファー'},{e:'🎨',n:'グラフィックデザイナー'},{e:'📝',n:'ライター・編集'},{e:'🌿',n:'フラワーコーディネーター'}]},
+    SITG:{emoji:'🐒',name:'桃太郎のおさるちゃん',catch:'みんなを楽しませながら\nこっそり成長♪ 愛されキャラNo.1',jobs:[{e:'🏥',n:'看護師・医療系'},{e:'🤝',n:'福祉コーディネーター'},{e:'🏫',n:'保育士・教育系'},{e:'💐',n:'ブライダルスタッフ'}]},
+    SITR:{emoji:'🌿',name:'後楽園の癒しガーデナー',catch:'穏やかに育てたらちゃんと咲く♪\n安定の癒し系',jobs:[{e:'🏥',n:'医療事務'},{e:'📋',n:'一般事務・庶務'},{e:'🤝',n:'受付・コンシェルジュ'},{e:'🛡️',n:'カスタマーサポート'}]},
+    SIMG:{emoji:'🐈',name:'倉敷美観地区のにゃんこ',catch:'こっそり磨いて気づいたら\nぼっけぇ輝いとった✨ 隠れ実力者',jobs:[{e:'💻',n:'Webエンジニア'},{e:'🎨',n:'イラストレーター'},{e:'📊',n:'マーケティング分析'},{e:'📝',n:'テクニカルライター'}]},
+    SIMR:{emoji:'🐦',name:'キジちゃん',catch:'のんびり自由に空高く♪\nマイペースの極み',jobs:[{e:'📋',n:'経理・財務'},{e:'💻',n:'データ入力・事務'},{e:'📚',n:'図書館司書'},{e:'🌿',n:'ネイリスト・セラピスト'}]},
+    SATG:{emoji:'🍡',name:'きびだんごプランナー',catch:'みんなに配ってチームで最強に！\n仲間思いの知恵者✨',jobs:[{e:'📊',n:'マーケティングプランナー'},{e:'💹',n:'経営企画'},{e:'📋',n:'人事制度設計'},{e:'🎯',n:'コンサルアシスタント'}]},
+    SATR:{emoji:'🐄',name:'蒜山ジャージーちゃん',catch:'のんびりだけどみんなの栄養源♪\n安心感の塊',jobs:[{e:'🏢',n:'総務・労務'},{e:'📋',n:'経理リーダー'},{e:'🏥',n:'クリニック事務長'},{e:'🛡️',n:'コンプライアンス'}]},
+    SAMG:{emoji:'🌙',name:'鬼ノ城の天文学者',catch:'静かに確実に上を目指す\nデータが味方の知性派✨',jobs:[{e:'💻',n:'データアナリスト'},{e:'📊',n:'リサーチャー'},{e:'🔬',n:'研究開発アシスタント'},{e:'📝',n:'テクニカルライター'}]},
+    SAMR:{emoji:'🍶',name:'勝山の酒蔵マスター',catch:'ゆっくり醸して最高のものを♪\n究極の堅実キャリア',jobs:[{e:'📋',n:'経理・財務'},{e:'💊',n:'薬剤師助手・調剤'},{e:'📚',n:'事務スペシャリスト'},{e:'🌿',n:'アロマセラピスト'}]}
+  }
+};
+
+// ===== 質問表示 =====
+let questions = [];
+function showQuestion(i) {
+  if(i===0) questions = getQuestions();
+  const q = questions[i];
+  const card = document.getElementById('question-card');
+  card.style.animation = 'none'; card.offsetHeight; card.style.animation = 'fadeIn .4s ease';
+  document.getElementById('progress-text').textContent = `Q${i+1} / 15`;
+  document.getElementById('progress-bar').style.width = `${((i+1)/15)*100}%`;
+  document.getElementById('question-number').textContent = `Q${i+1}`;
+  document.getElementById('question-text').innerHTML = q.text.replace(/\n/g,'<br>');
+  const el = document.getElementById('choices');
+  el.innerHTML = '';
+  q.choices.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = c.text.replace(/\n/g,'<br>');
+    btn.onclick = e => selectAnswer(c.scores, i, e);
+    el.appendChild(btn);
+  });
+}
+
+function selectAnswer(sc, qi, e) {
+  for(const [k,v] of Object.entries(sc)) scores[k] += v;
+  document.querySelectorAll('.choice-btn').forEach(b => b.style.pointerEvents = 'none');
+  e.target.closest('.choice-btn').classList.add('selected');
+  setTimeout(() => { if(qi<14){showQuestion(qi+1);}else{showLoading();} }, 350);
+}
+
+function showLoading() {
+  goTo('loading-screen');
+  const h = selectedPref === 'hiroshima';
+  document.getElementById('loading-text').textContent = h ? '診断中じゃけぇ…' : '診断中じゃけん…';
+  document.getElementById('loading-sub').textContent = h ? 'あんたのキャリアタイプをぶち分析中！' : 'あんたのキャリアタイプをでぇれぇ分析中！';
+  setTimeout(() => { document.getElementById('loading-screen').classList.remove('active'); showResult(); }, 2500);
+}
+
+function getTypeCode() {
+  return (scores.C>=scores.S?'C':'S') + (scores.I>=scores.A?'I':'A') + (scores.T>=scores.M?'T':'M') + (scores.G>=scores.R?'G':'R');
+}
+
+function showResult() {
+  const code = getTypeCode();
+  const key = selectedPref + '_' + selectedGender;
+  const ch = chars[key][code];
+  const b = base[code];
+  const p = selectedPref;
+  const g = selectedGender;
+  const prefLabel = p === 'hiroshima' ? '広島県版' : '岡山県版';
+  const genderLabel = g === 'male' ? '男性' : '女性';
+
+  const rs = document.getElementById('result-screen');
+  rs.innerHTML = `
+    <div class="result-header animate-in">
+      <div class="result-badges">
+        <span class="badge ${g}">${genderLabel}</span>
+        <span class="badge ${p}">${prefLabel}</span>
+      </div>
+      あんたのキャリアタイプは…
+    </div>
+    <div class="result-card ${p} animate-in">
+      <span class="result-type-emoji">${ch.emoji}</span>
+      <h2 class="result-type-name ${p}">${ch.name}</h2>
+      <p class="result-catch">${ch.catch.replace(/\n/g,'<br>')}</p>
+    </div>
+    <div class="salary-card animate-in">
+      <div class="salary-title">💰 あんたの年収アップポテンシャル</div>
+      <div class="salary-amount"><span>年収</span> +${b.salary.min}〜${b.salary.max}<span>万円</span></div>
+      <div class="salary-bar-container">
+        <div class="salary-bar" id="salary-bar" style="width:0%"></div>
+        <span class="salary-bar-label">MAX +${b.salary.max}万</span>
+      </div>
+      <div class="salary-note">※ 同タイプの転職成功者の実績レンジ（業界・経験年数により変動）</div>
+    </div>
+    <div class="result-section animate-in">
+      <h3 class="result-section-title">💡 あんたの強み</h3>
+      <ul>${b.strengths.map(s=>`<li>${s}</li>`).join('')}</ul>
+    </div>
+    <div class="jobs-card animate-in">
+      <h3 class="jobs-title">💼 あんたに向いとる職種</h3>
+      <div class="jobs-grid">
+        ${ch.jobs.map(j=>`<div class="job-item"><span class="job-item-emoji">${j.e}</span><div class="job-item-name">${j.n}</div></div>`).join('')}
+      </div>
+    </div>
+    <div class="result-section animate-in">
+      <h3 class="result-section-title">📈 年収アップ戦略</h3>
+      <ul>${b.strategy.map(s=>`<li>${s}</li>`).join('')}</ul>
+    </div>
+    <div class="cta-card animate-in">
+      <p class="cta-title">📦 ${prefLabel.replace('版','')}の<br>ホワイト企業 未公開求人データ<br>無料でもらえるって知っとった？</p>
+      <p class="cta-text">
+        <span class="cta-highlight">${p==='hiroshima'?'広島県':'岡山県'}のホワイト企業が集まる</span><br>
+        未公開求人のデータがまとまった<br>
+        <strong>限定資料</strong>を無料でお届け！<br><br>
+        ${ch.name}タイプのあんたなら<br>
+        <strong>年収+${b.salary.min}〜${b.salary.max}万円</strong>も狙えるかも！<br><br>
+        まずはLINE登録で<br>限定資料を受け取ってみんさい✨
+      </p>
+      <a href="#" class="btn-cta">📱 LINE登録して限定資料を受け取る</a>
+    </div>
+    <button class="btn-retry animate-in" onclick="retry()">🔄 もう一回やってみる</button>
+  `;
+  rs.classList.add('active');
+  setTimeout(() => { const bar = document.getElementById('salary-bar'); if(bar) bar.style.width = b.salary.bar+'%'; }, 800);
+}
+
+function retry() {
+  currentQuestion = 0; selectedPref = ''; selectedGender = '';
+  for(const k of Object.keys(scores)) scores[k] = 0;
+  document.getElementById('result-screen').classList.remove('active');
+  goTo('start-screen');
+}
+</script>
+</body>
+</html>
